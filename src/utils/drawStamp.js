@@ -1,6 +1,6 @@
-const MAX_SIDE = 3000; // foto besar diperkecil supaya HP tidak berat
+const MAX_SIDE = 3000;
 
-export function drawStamp(canvas, image, text, { size, opacity, gap }) {
+export function drawStamp(canvas, image, text, { size, opacity, gap, boxes = [] }) {
   const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
   const width = Math.round(image.width * scale);
   const height = Math.round(image.height * scale);
@@ -11,6 +11,13 @@ export function drawStamp(canvas, image, text, { size, opacity, gap }) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(image, 0, 0, width, height);
+
+  // kotak penutup, posisinya disimpan dalam skala 0 sampai 1
+  ctx.fillStyle = '#000';
+  for (const box of boxes) {
+    ctx.fillRect(box.x * width, box.y * height, box.w * width, box.h * height);
+  }
+
   if (!text) return;
 
   const fontSize = Math.max(12, width * size);

@@ -3,9 +3,14 @@ import UploadArea from './components/UploadArea';
 import StampForm from './components/StampForm';
 import PreviewCanvas from './components/PreviewCanvas';
 
+const secondaryButton =
+  'cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50';
+
 export default function App() {
   const canvasRef = useRef(null);
   const [image, setImage] = useState(null);
+  const [boxes, setBoxes] = useState([]);
+  const [coverMode, setCoverMode] = useState(false);
   const [form, setForm] = useState({
     untukApa: '',
     tujuan: '',
@@ -35,6 +40,8 @@ export default function App() {
     const img = new Image();
     img.onload = () => {
       setImage(img);
+      setBoxes([]);
+      setCoverMode(false);
       URL.revokeObjectURL(url);
     };
     img.onerror = () => {
@@ -74,7 +81,38 @@ export default function App() {
 
         {image && (
           <>
-            <PreviewCanvas canvasRef={canvasRef} image={image} text={text} options={form} />
+            <div className="flex flex-wrap gap-2">
+              <button className={secondaryButton} onClick={() => setCoverMode(!coverMode)}>
+                {coverMode ? 'Selesai menutup' : 'Tutup data (NIK)'}
+              </button>
+              <button
+                className={secondaryButton}
+                disabled={!boxes.length}
+                onClick={() => setBoxes(boxes.slice(0, -1))}
+              >
+                Urungkan
+              </button>
+              <button
+                className={secondaryButton}
+                disabled={!boxes.length}
+                onClick={() => setBoxes([])}
+              >
+                Hapus semua
+              </button>
+            </div>
+            {coverMode && (
+              <p className="text-sm text-slate-500">Seret di atas foto untuk menutup data.</p>
+            )}
+
+            <PreviewCanvas
+              canvasRef={canvasRef}
+              image={image}
+              text={text}
+              options={form}
+              boxes={boxes}
+              coverMode={coverMode}
+              onAddBox={(box) => setBoxes((prev) => [...prev, box])}
+            />
             <button
               onClick={download}
               disabled={!ready}

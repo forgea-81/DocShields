@@ -1,12 +1,63 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { drawStamp } from '../utils/drawStamp';
 
-export default function PreviewCanvas({ canvasRef, image, text, options }) {
+const clamp = (n) => Math.min(1, Math.max(0, n));
+
+const toBox = (a, b) => ({
+  x: Math.min(a.x, b.x),
+  y: Math.min(a.y, b.y),
+  w: Math.abs(a.x - b.x),
+  h: Math.abs(a.y - b.y),
+});
+
+export default function PreviewCanvas({ canvasRef, image, text, options, boxes, coverMode, onAddBox }) {
   const { size, opacity, gap } = options;
+  const start = useRef(null);
+  const [draft, setDraft] = useState(null);
 
   useEffect(() => {
-    drawStamp(canvasRef.current, image, text, { size, opacity, gap });
-  }, [canvasRef, image, text, size, opacity, gap]);
+    const allBoxes = draft ? [...boxes, draft] : boxes;
+    drawStamp(canvasRef.current, image, text, { size, opacity, gap, boxes: allBoxes });
+  }, [canvasRef, image, text, size, opacity, gap, boxes, draft]);
 
-  return <canvas ref={canvasRef} className="h-auto w-full rounded-lg shadow" />;
+  function point(e) {
+    const rect = canvasRef.current.getBoundingClientRect();
+    return {
+      x: clamp((e.clientX - rect.left) / rect.width),
+      y: clamp((e.clientY - rect.top) / rect.height),
+    };
+  }
+
+  function handleDown(e) {
+    if (!coverMode) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    start.current = point(e);
+  }
+
+  function handleMove(e) {
+    if (start.current) setDraft(toBox(start.current, point(e)));
+  }
+
+  function handleUp(e) {
+    if (!start.current) return;
+    const box = toBox(start.current, point(e));
+    if (box.w > 0.01 && box.h > 0.01) onAddBox(box);
+    cancel();
+  }
+
+  function cancel() {
+    start.current = null;
+    setDraft(null);
+  }
+
+  return (
+    <canvas
+      ref={canvasRef}
+      onPointerDown={handleDown}
+      onPointerMove={handleMove}
+      onPointerUp={handleUp}
+      onPointerCancel={cancel}
+      className={`h-auto w-full rounded-lg shadow ${coverMode ? 'cursor-crosshair touch-none' : ''}`}
+    />
+  );
 }
