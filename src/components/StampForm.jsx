@@ -25,6 +25,17 @@ export default function StampForm({ form, onChange }) {
           />
         </label>
       ))}
+
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input
+          type="checkbox"
+          className="size-4 accent-blue-600"
+          checked={form.pakaiTanggal}
+          onChange={(e) => set('pakaiTanggal', e.target.checked)}
+        />
+        Tambahkan tanggal hari ini
+      </label>
+
       {sliders.map(({ key, label, ...range }) => (
         <label key={key} className="grid gap-1 text-sm font-semibold">
           {label}
