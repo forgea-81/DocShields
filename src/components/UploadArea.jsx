@@ -1,7 +1,7 @@
 export default function UploadArea({ onFile }) {
   return (
     <label
-      className="flex cursor-pointer flex-col gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-blue-500"
+      className="grid cursor-pointer gap-2 rounded-lg border border-dashed px-6 py-20 text-center hover:bg-muted focus-within:ring-2 focus-within:ring-ring"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -11,12 +11,12 @@ export default function UploadArea({ onFile }) {
       <input
         type="file"
         accept="image/*"
-        className="hidden"
+        className="sr-only"
         onChange={(e) => onFile(e.target.files[0])}
       />
-      <strong>Pilih atau seret foto dokumen</strong>
-      <span className="text-sm text-slate-500">
-        Foto diproses di perangkatmu, tidak diunggah.
+      <span className="text-lg font-medium">Pilih foto KTP, SIM, atau KK</span>
+      <span className="text-sm text-muted-foreground">
+        Foto diproses di perangkatmu dan tidak diunggah.
       </span>
     </label>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { findNumbers } from '../utils/findNumbers';
 
 export default function AutoCoverButton({ image, onFound }) {
@@ -34,14 +35,10 @@ export default function AutoCoverButton({ image, onFound }) {
 
   return (
     <>
-      <button
-        onClick={scan}
-        disabled={busy}
-        className="cursor-pointer rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-      >
+      <Button className="w-full" onClick={scan} disabled={busy} variant="secondary">
         {busy ? 'Memindai...' : 'Tutup NIK otomatis'}
-      </button>
-      {message && <p className="w-full text-sm text-slate-500">{message}</p>}
+      </Button>
+      {message && <p className="w-full text-sm text-muted-foreground">{message}</p>}
     </>
   );
 }

@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import UploadArea from './components/UploadArea';
 import StampForm from './components/StampForm';
 import PreviewCanvas from './components/PreviewCanvas';
 import AutoCoverButton from './components/AutoCoverButton';
-
-const secondaryButton =
-  'cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -68,49 +66,25 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      <main className="mx-auto grid max-w-xl gap-4 p-4">
-        <header className="text-center">
-          <h1 className="text-3xl font-bold text-blue-700">DocShields</h1>
-          <p className="text-slate-500">
-            Beri stempel tujuan pada KTP, SIM, atau KK sebelum dikirim.
-          </p>
-        </header>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+          <h1 className="font-semibold">DocShields</h1>
+          {image && (
+            <Button variant="ghost" onClick={() => setImage(null)}>
+              Ganti foto
+            </Button>
+          )}
+        </div>
+      </header>
 
-        <UploadArea onFile={loadFile} />
-        <StampForm form={form} onChange={setForm} />
-
-        {image && (
-          <>
-            <div className="flex flex-wrap gap-2">
-              <button className={secondaryButton} onClick={() => setCoverMode(!coverMode)}>
-                {coverMode ? 'Selesai menutup' : 'Tutup data (NIK)'}
-              </button>
-              <button
-                className={secondaryButton}
-                disabled={!boxes.length}
-                onClick={() => setBoxes(boxes.slice(0, -1))}
-              >
-                Urungkan
-              </button>
-              <button
-                className={secondaryButton}
-                disabled={!boxes.length}
-                onClick={() => setBoxes([])}
-              >
-                Hapus semua
-              </button>
-
-              <AutoCoverButton
-  key={image.src}
-  image={image}
-  onFound={(found) => setBoxes((prev) => [...prev, ...found])}
-/>
-            </div>
-            {coverMode && (
-              <p className="text-sm text-slate-500">Seret di atas foto untuk menutup data.</p>
-            )}
-
+      {!image ? (
+        <main className="mx-auto max-w-xl px-4 py-16">
+          <UploadArea onFile={loadFile} />
+        </main>
+      ) : (
+        <main className="mx-auto grid max-w-5xl gap-8 px-4 py-6 lg:grid-cols-[1fr_320px] lg:items-start">
+          <div className="min-w-0">
             <PreviewCanvas
               canvasRef={canvasRef}
               image={image}
@@ -120,16 +94,54 @@ export default function App() {
               coverMode={coverMode}
               onAddBox={(box) => setBoxes((prev) => [...prev, box])}
             />
-            <button
-              onClick={download}
-              disabled={!ready}
-              className="cursor-pointer rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Download
-            </button>
-          </>
-        )}
-      </main>
+          </div>
+
+          <aside className="grid gap-6">
+            <StampForm form={form} onChange={setForm} />
+
+            <section className="grid gap-2 border-t pt-6">
+              <h2 className="text-sm font-medium">Tutup data</h2>
+              <div className="flex flex-wrap gap-2">
+                <AutoCoverButton
+                  key={image.src}
+                  image={image}
+                  onFound={(found) => setBoxes((prev) => [...prev, ...found])}
+                />
+                <Button
+                  variant={coverMode ? 'default' : 'outline'}
+                  onClick={() => setCoverMode(!coverMode)}
+                >
+                  {coverMode ? 'Selesai' : 'Tutup manual'}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={!boxes.length}
+                  onClick={() => setBoxes(boxes.slice(0, -1))}
+                >
+                  Urungkan
+                </Button>
+                <Button variant="ghost" disabled={!boxes.length} onClick={() => setBoxes([])}>
+                  Hapus
+                </Button>
+              </div>
+              {coverMode && (
+                <p className="text-sm text-muted-foreground">Seret di atas foto.</p>
+              )}
+            </section>
+
+            <div className="grid gap-2 border-t pt-6">
+              <Button size="lg" onClick={download} disabled={!ready}>
+                Download JPG
+              </Button>
+              {!ready && (
+                <p className="text-sm text-muted-foreground">
+                  Isi "Untuk apa" dan "Tujuannya" dulu.
+                </p>
+              )}
+            </div>
+          </aside>
+        </main>
+      )}
     </div>
   );
 }
