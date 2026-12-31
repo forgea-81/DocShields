@@ -1,0 +1,1 @@
+return <canvas ref={canvasRef} className="h-auto w-full rounded-lg shadow" />;
