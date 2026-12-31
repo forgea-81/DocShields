@@ -16,6 +16,10 @@ Foto diproses di perangkatmu dan tidak diunggah. Fitur deteksi otomatis mengundu
 
 Deteksi otomatis bisa meleset. Selalu periksa hasilnya sebelum dikirim.
 
+## preview
+![Tampilan DocShields](./docs/preview1.png)
+
+
 ## Menjalankan
 ```bash
 npm install
@@ -27,3 +31,5 @@ Watermark mengurangi risiko penyalahgunaan, tapi masih bisa dihapus dengan alat 
 
 ## Lisensi
 MIT
+
+[def]: docs/preview.png
