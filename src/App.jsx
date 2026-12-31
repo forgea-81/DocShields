@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import UploadArea from './components/UploadArea';
 import StampForm from './components/StampForm';
 import PreviewCanvas from './components/PreviewCanvas';
+import AutoCoverButton from './components/AutoCoverButton';
 
 const secondaryButton =
   'cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50';
@@ -99,6 +100,12 @@ export default function App() {
               >
                 Hapus semua
               </button>
+
+              <AutoCoverButton
+  key={image.src}
+  image={image}
+  onFound={(found) => setBoxes((prev) => [...prev, ...found])}
+/>
             </div>
             {coverMode && (
               <p className="text-sm text-slate-500">Seret di atas foto untuk menutup data.</p>
