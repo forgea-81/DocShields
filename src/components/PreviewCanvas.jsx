@@ -10,15 +10,28 @@ const toBox = (a, b) => ({
   h: Math.abs(a.y - b.y),
 });
 
-export default function PreviewCanvas({ canvasRef, image, text, options, boxes, coverMode, onAddBox }) {
+export default function PreviewCanvas({ canvasRef, image, text, options, boxes, coverMode, outline, onAddBox }) {
   const { size, opacity, gap } = options;
   const start = useRef(null);
   const [draft, setDraft] = useState(null);
 
   useEffect(() => {
-    const allBoxes = draft ? [...boxes, draft] : boxes;
-    drawStamp(canvasRef.current, image, text, { size, opacity, gap, boxes: allBoxes });
-  }, [canvasRef, image, text, size, opacity, gap, boxes, draft]);
+  const canvas = canvasRef.current;
+  const allBoxes = draft && !outline ? [...boxes, draft] : boxes;
+  drawStamp(canvas, image, text, { size, opacity, gap, boxes: allBoxes });
+
+  if (draft && outline) {
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = Math.max(3, canvas.width / 300);
+    ctx.strokeRect(
+      draft.x * canvas.width,
+      draft.y * canvas.height,
+      draft.w * canvas.width,
+      draft.h * canvas.height
+    );
+  }
+}, [canvasRef, image, text, size, opacity, gap, boxes, draft, outline]);
 
   function point(e) {
     const rect = canvasRef.current.getBoundingClientRect();
