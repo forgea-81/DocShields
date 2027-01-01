@@ -5,11 +5,17 @@ import StampForm from './components/StampForm';
 import PreviewCanvas from './components/PreviewCanvas';
 import AutoCoverButton from './components/AutoCoverButton';
 import { addMetadata } from './utils/addMetadata';
+import KtpFields from './components/KtpFields';
+import { getKtpBoxes } from './utils/ktpTemplate';
 
 export default function App() {
   const canvasRef = useRef(null);
   const [image, setImage] = useState(null);
   const [boxes, setBoxes] = useState([]);
+  const [card, setCard] = useState(null);
+const [marking, setMarking] = useState(false);
+const [selected, setSelected] = useState([]);
+const fieldBoxes = card ? getKtpBoxes(card, selected) : [];
   const [coverMode, setCoverMode] = useState(false);
   const [form, setForm] = useState({
     dari: '',
@@ -42,6 +48,9 @@ export default function App() {
     img.onload = () => {
       setImage(img);
       setBoxes([]);
+      setCard(null);
+setMarking(false);
+setSelected([]);
       setCoverMode(false);
       URL.revokeObjectURL(url);
     };
@@ -92,9 +101,17 @@ export default function App() {
               image={image}
               text={text}
               options={form}
-              boxes={boxes}
-              coverMode={coverMode}
-              onAddBox={(box) => setBoxes((prev) => [...prev, box])}
+              boxes={[...fieldBoxes, ...boxes]}
+              coverMode={coverMode || marking}
+outline={marking}
+onAddBox={(box) => {
+  if (marking) {
+    setCard(box);
+    setMarking(false);
+  } else {
+    setBoxes((prev) => [...prev, box]);
+  }
+}}
             />
           </div>
 
@@ -103,6 +120,16 @@ export default function App() {
 
             <section className="grid gap-2 border-t pt-6">
               <h2 className="text-sm font-medium">Tutup data</h2>
+              <KtpFields
+  hasCard={Boolean(card)}
+  marking={marking}
+  onMark={() => {
+    setMarking(!marking);
+    setCoverMode(false);
+  }}
+  selected={selected}
+  onSelect={setSelected}
+/>
               <div className="flex flex-wrap gap-2">
                 <AutoCoverButton
                   key={image.src}
