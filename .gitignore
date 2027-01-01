@@ -17,4 +17,4 @@ Thumbs.db
 *.local
 
 # foto untuk testing pribadi, jangan sampai ter-upload
-private/
+private/release/

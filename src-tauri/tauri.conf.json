@@ -3,6 +3,7 @@
   "productName": "DocShields",
   "version": "../package.json",
   "identifier": "io.github.forgea81.docshields",
+  "mainBinaryName": "DocShields",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
