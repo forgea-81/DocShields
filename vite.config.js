@@ -4,12 +4,16 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM);
+
 export default defineConfig({
-  base: '/DocShields/',
+  base: isTauri ? '/' : '/DocShields/',
+  server: { port: 5173, strictPort: true },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: isTauri,
       registerType: 'autoUpdate',
       manifest: {
         name: 'DocShields',

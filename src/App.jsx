@@ -7,6 +7,7 @@ import AutoCoverButton from './components/AutoCoverButton';
 import { addMetadata } from './utils/addMetadata';
 import KtpFields from './components/KtpFields';
 import { getKtpBoxes } from './utils/ktpTemplate';
+import { nextFileName } from './utils/fileName';
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -71,7 +72,7 @@ setSelected([]);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'docshields.jpg';
+  a.download = nextFileName();
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

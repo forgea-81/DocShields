@@ -1,6 +1,5 @@
 import piexif from 'piexifjs';
 
-// EXIF dasar hanya aman untuk karakter ASCII
 const toAscii = (value) => value.normalize('NFKD').replace(/[^\x20-\x7E]/g, '');
 
 export function addMetadata(dataUrl, { dari, untukApa, tujuan }) {
