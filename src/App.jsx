@@ -4,6 +4,7 @@ import UploadArea from './components/UploadArea';
 import StampForm from './components/StampForm';
 import PreviewCanvas from './components/PreviewCanvas';
 import AutoCoverButton from './components/AutoCoverButton';
+import { addMetadata } from './utils/addMetadata';
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -11,6 +12,7 @@ export default function App() {
   const [boxes, setBoxes] = useState([]);
   const [coverMode, setCoverMode] = useState(false);
   const [form, setForm] = useState({
+    dari: '',
     untukApa: '',
     tujuan: '',
     pakaiTanggal: false,
@@ -50,20 +52,20 @@ export default function App() {
     img.src = url;
   }
 
-  function download() {
-    canvasRef.current.toBlob(
-      (blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'docshields.jpg';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      },
-      'image/jpeg',
-      0.92
-    );
-  }
+  async function download() {
+  const dataUrl = addMetadata(canvasRef.current.toDataURL('image/jpeg', 0.92), {
+    dari: form.dari.trim(),
+    untukApa,
+    tujuan,
+  });
+  const blob = await (await fetch(dataUrl)).blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'docshields.jpg';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
   return (
     <div className="min-h-screen bg-background text-foreground">

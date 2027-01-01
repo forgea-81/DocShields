@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
 const fields = [
+  { key: 'dari', label: 'Dari siapa (opsional, hanya di metadata)', placeholder: 'Nama kamu' },
   { key: 'untukApa', label: 'Untuk apa', placeholder: 'Verifikasi akun' },
   { key: 'tujuan', label: 'Tujuannya', placeholder: 'Bank XYZ' },
 ];
